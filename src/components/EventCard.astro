@@ -1,0 +1,79 @@
+---
+import type { EventWithRefs } from '../lib/types';
+import { fmtDate, fmtTime } from '../lib/time';
+
+interface Props {
+  event: EventWithRefs;
+}
+const { event } = Astro.props;
+const g = event.group;
+const isFree = /無料/.test(event.fee) || /^0/.test(event.fee);
+const tags = g.atmosphere_tags.slice(0, 3);
+---
+
+<a class="ecard" href={`/group/${g.id}`}>
+  <div class="ecard__date">
+    <span class="ecard__d">{fmtDate(event.start)}</span>
+    <span class="ecard__t">{fmtTime(event.start)}</span>
+  </div>
+  <div class="ecard__body">
+    <div class="ecard__top">
+      <h3 class="ecard__name">{g.name}</h3>
+    </div>
+    <div class="ecard__meta">
+      <span class="badge badge--cat">{g.category}</span>
+      {g.kids_ok && <span class="badge badge--kids">子連れOK</span>}
+      {isFree && <span class="badge badge--free">参加費無料</span>}
+      {event.needs_reservation && <span class="badge badge--cat">要予約</span>}
+    </div>
+    {event.venue && (
+      <p class="ecard__venue">📍 {event.venue.name}</p>
+    )}
+    {tags.length > 0 && (
+      <div class="tags">
+        {tags.map((t) => <span class="tag">{t}</span>)}
+      </div>
+    )}
+  </div>
+  <span class="ecard__chev" aria-hidden="true">›</span>
+</a>
+
+<style>
+  .ecard {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    text-decoration: none;
+    color: var(--navy);
+    position: relative;
+  }
+  .ecard:hover { border-color: var(--orange); }
+  .ecard__date {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 76px;
+    background: var(--tag-bg);
+    border-radius: var(--radius-sm);
+    padding: 8px 6px;
+  }
+  .ecard__d { font-weight: 700; font-size: 0.92rem; color: var(--orange-dark); }
+  .ecard__t { font-size: 0.86rem; color: var(--navy-soft); margin-top: 2px; }
+  .ecard__body { flex: 1 1 auto; min-width: 0; }
+  .ecard__name { margin: 0 0 6px; font-size: 1.05rem; }
+  .ecard__meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .ecard__venue { margin: 0 0 6px; font-size: 0.86rem; color: var(--navy-soft); }
+  .ecard__chev {
+    flex: 0 0 auto;
+    align-self: center;
+    color: var(--navy-soft);
+    font-size: 1.6rem;
+  }
+</style>

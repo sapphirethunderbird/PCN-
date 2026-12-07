@@ -1,0 +1,19 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# generated assets (QR codes). Regenerate with `npm run qr`.
+public/qr/
+
+# generated reports / import staging
+build-report.md
+import-report.md
+import-out/
+
+# os / editor
+.DS_Store
+*.log
+.vscode/

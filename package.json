@@ -1,0 +1,23 @@
+{
+  "name": "tsudoi-site",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "山口 子育てのつどいサイト — 山口市の親の会・保護者の集まりをまとめるモバイル向けサイト (PCN / 山口大学)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run validate && npm run qr && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "validate": "node scripts/validate.mjs",
+    "qr": "node scripts/generate-qr.mjs",
+    "import": "node scripts/import.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.5.0"
+  },
+  "devDependencies": {
+    "papaparse": "^5.4.1",
+    "qrcode": "^1.5.4"
+  }
+}

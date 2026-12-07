@@ -1,0 +1,598 @@
+---
+import Layout from '../layouts/Layout.astro';
+import EventCard from '../components/EventCard.astro';
+import { getUpcomingEvents, getAreas, areaOf } from '../lib/data';
+import { SITE } from '../../site.config.mjs';
+
+const events = getUpcomingEvents();
+const areas = getAreas();
+const categories = Array.from(new Set(events.map((e) => e.group.category)));
+
+// クライアント用データ（カレンダー・地図・絞り込み）
+const eventsData = events.map((e) => ({
+  id: e.id,
+  gid: e.group.id,
+  name: e.group.name,
+  category: e.group.category,
+  kids: e.group.kids_ok,
+  free: /無料/.test(e.fee),
+  area: e.venue ? areaOf(e.venue) : 'その他',
+  ms: e.start.getTime(),
+  venue: e.venue
+    ? { name: e.venue.name, lat: e.venue.lat, lng: e.venue.lng, address: e.venue.address }
+    : null,
+}));
+---
+
+<Layout title={undefined} page="top" path="/">
+  <div class="wrap">
+    <section class="lead section">
+      <p class="lead__text">
+        山口市の<strong>親の会・保護者の集まり</strong>をまとめています。<br />
+        次はいつ・どこで・どんな雰囲気か、行く前に確かめられます。
+      </p>
+    </section>
+
+    <!-- 表示切替 -->
+    <div class="viewtabs" role="tablist" aria-label="表示の切替">
+      <button class="viewtab is-active" role="tab" aria-selected="true" data-view="list">
+        📋 一覧
+      </button>
+      <button class="viewtab" role="tab" aria-selected="false" data-view="calendar">
+        📅 カレンダー
+      </button>
+      <button class="viewtab" role="tab" aria-selected="false" data-view="map">
+        🗺️ 地図
+      </button>
+    </div>
+
+    <!-- 絞り込み -->
+    <details class="filters" id="filters">
+      <summary>絞り込み <span class="filters__count" id="active-count"></span></summary>
+      <div class="filters__body">
+        <div class="filters__group">
+          <span class="filters__label">時期</span>
+          <div class="chips" data-filter="when">
+            <button class="chip" data-value="all" aria-pressed="true">すべて</button>
+            <button class="chip" data-value="weekend">今週末</button>
+            <button class="chip" data-value="week">今週</button>
+            <button class="chip" data-value="month">今月</button>
+          </div>
+        </div>
+        <div class="filters__group">
+          <span class="filters__label">こだわり</span>
+          <div class="chips" data-filter="flags">
+            <button class="chip" data-flag="kids" aria-pressed="false">子連れOK</button>
+            <button class="chip" data-flag="free" aria-pressed="false">参加費無料</button>
+          </div>
+        </div>
+        <div class="filters__group filters__selects">
+          <label>
+            <span class="filters__label">エリア</span>
+            <select id="f-area">
+              <option value="">すべて</option>
+              {areas.map((a) => <option value={a}>{a}</option>)}
+            </select>
+          </label>
+          <label>
+            <span class="filters__label">種類</span>
+            <select id="f-category">
+              <option value="">すべて</option>
+              {categories.map((c) => <option value={c}>{c}</option>)}
+            </select>
+          </label>
+        </div>
+        <button class="btn btn--outline btn--block" id="f-clear" type="button">絞り込みをリセット</button>
+      </div>
+    </details>
+
+    <p class="result-count" id="result-count" aria-live="polite"></p>
+
+    <!-- 一覧 -->
+    <section id="view-list" class="view">
+      {events.length === 0 && <p class="muted">現在、予定されている集まりはありません。</p>}
+      <ul class="elist">
+        {events.map((e) => (
+          <li
+            class="elist__item"
+            data-id={e.id}
+            data-area={e.venue ? areaOf(e.venue) : 'その他'}
+            data-category={e.group.category}
+            data-kids={String(e.group.kids_ok)}
+            data-free={String(/無料/.test(e.fee))}
+            data-ms={e.start.getTime()}
+          >
+            <EventCard event={e} />
+          </li>
+        ))}
+      </ul>
+      <p class="muted small empty-msg" id="list-empty" hidden>
+        条件に合う集まりが見つかりませんでした。絞り込みを変えてみてください。
+      </p>
+    </section>
+
+    <!-- カレンダー -->
+    <section id="view-calendar" class="view" hidden>
+      <div class="cal">
+        <div class="cal__head">
+          <button class="cal__nav" id="cal-prev" aria-label="前の月">‹</button>
+          <strong id="cal-title"></strong>
+          <button class="cal__nav" id="cal-next" aria-label="次の月">›</button>
+        </div>
+        <div class="cal__dow">
+          <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+        </div>
+        <div class="cal__grid" id="cal-grid"></div>
+      </div>
+      <div class="cal__day" id="cal-day"></div>
+    </section>
+
+    <!-- 地図 -->
+    <section id="view-map" class="view" hidden>
+      <div id="map" class="map"></div>
+      <p class="muted small">ピンをタップすると、その会場での次の集まりが表示されます。</p>
+    </section>
+  </div>
+
+  <script type="application/json" id="events-data" set:html={JSON.stringify(eventsData)} />
+  <script type="application/json" id="site-cfg" set:html={JSON.stringify(SITE.map)} />
+
+  <style>
+    .lead { margin: 14px 0 12px; }
+    .lead__text { font-size: 0.98rem; margin: 0; }
+
+    .viewtabs {
+      display: flex;
+      gap: 6px;
+      background: #f1ebe0;
+      border-radius: 999px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+    .viewtab {
+      flex: 1 1 0;
+      min-height: var(--tap);
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy-soft);
+      cursor: pointer;
+    }
+    .viewtab.is-active {
+      background: var(--card);
+      color: var(--navy);
+      box-shadow: var(--shadow);
+    }
+
+    .filters {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+    .filters > summary {
+      min-height: var(--tap);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      cursor: pointer;
+      font-weight: 700;
+      list-style: none;
+    }
+    .filters > summary::-webkit-details-marker { display: none; }
+    .filters > summary::after { content: '▾'; margin-left: auto; color: var(--navy-soft); }
+    .filters[open] > summary::after { content: '▴'; }
+    .filters__count {
+      font-size: 0.78rem;
+      color: #fff;
+      background: var(--orange);
+      border-radius: 999px;
+      padding: 1px 8px;
+      display: none;
+    }
+    .filters__count.on { display: inline-block; }
+    .filters__body { padding: 4px 14px 14px; display: grid; gap: 14px; }
+    .filters__group { display: grid; gap: 6px; }
+    .filters__label { font-size: 0.8rem; color: var(--navy-soft); font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--navy);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .chip[aria-pressed='true'] {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+      font-weight: 700;
+    }
+    .filters__selects { grid-template-columns: 1fr 1fr; display: grid; gap: 10px; }
+    .filters__selects label { display: grid; gap: 6px; }
+    select {
+      min-height: var(--tap);
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--navy);
+      padding: 0 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .result-count { font-size: 0.84rem; color: var(--navy-soft); margin: 0 0 10px; }
+
+    .elist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+
+    /* カレンダー */
+    .cal { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+    .cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .cal__nav { min-width: var(--tap); min-height: var(--tap); border: 1px solid var(--line); background: var(--card); border-radius: var(--radius-sm); font-size: 1.2rem; cursor: pointer; color: var(--navy); }
+    .cal__dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.74rem; color: var(--navy-soft); margin-bottom: 4px; }
+    .cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .cal__day { margin-top: 12px; display: grid; gap: 10px; }
+
+    /* 地図 */
+    .map { height: 62vh; min-height: 360px; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; background: #e9eef3; }
+  </style>
+
+  <!-- JSで生成する要素（カレンダーのセル・地図ポップアップ）は
+       Astroのスコープ付きCSSが当たらないため、グローバルで指定する -->
+  <style is:global>
+    .cal__cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 5px;
+      font-size: 0.82rem;
+      background: #fff;
+      cursor: default;
+      color: var(--navy-soft);
+    }
+    .cal__cell.empty { background: transparent; }
+    .cal__cell.has {
+      background: #fde1c6;
+      border-color: #f2c195;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--orange-dark);
+    }
+    .cal__cell.has:hover { border-color: var(--orange); }
+    .cal__cell.sel { background: var(--orange); border-color: var(--orange-dark); color: #fff; }
+    .cal__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange-dark); margin-top: 3px; }
+    .cal__cell.sel .cal__dot { background: #fff; }
+    .map-popup strong { display: block; font-size: 0.98rem; margin-bottom: 2px; }
+    .map-popup a { display: inline-block; margin-top: 6px; font-weight: 700; }
+    .tsudoi-pin {
+      background: var(--orange);
+      border: 3px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+      width: 24px;
+      height: 24px;
+    }
+  </style>
+
+  <script>
+    import { track } from '../scripts/analytics';
+
+    type Ev = {
+      id: string; gid: string; name: string; category: string;
+      kids: boolean; free: boolean; area: string; ms: number;
+      venue: { name: string; lat: number | null; lng: number | null; address: string } | null;
+    };
+
+    const data: Ev[] = JSON.parse(document.getElementById('events-data')!.textContent || '[]');
+    const mapCfg = JSON.parse(document.getElementById('site-cfg')!.textContent || '{}');
+
+    // ---- 東京の「今日」 ----
+    function tokyoTodayKey(): string {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+      }).format(new Date());
+    }
+    function keyToDate(key: string): Date {
+      return new Date(`${key}T00:00:00+09:00`);
+    }
+    function msToKey(ms: number): string {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+      }).format(new Date(ms));
+    }
+    function msDow(ms: number): number {
+      const s = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', weekday: 'short' }).format(new Date(ms));
+      return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(s);
+    }
+
+    const todayKey = tokyoTodayKey();
+    const today = keyToDate(todayKey);
+    const todayMonth = todayKey.slice(0, 7);
+
+    // ---- 絞り込み状態 ----
+    const state = {
+      when: 'all' as 'all' | 'weekend' | 'week' | 'month',
+      kids: false,
+      free: false,
+      area: '',
+      category: '',
+    };
+
+    function matchWhen(ms: number): boolean {
+      if (state.when === 'all') return true;
+      const key = msToKey(ms);
+      if (state.when === 'month') return key.slice(0, 7) === todayMonth;
+      const d = keyToDate(key);
+      const days = Math.round((d.getTime() - today.getTime()) / 86400000);
+      if (state.when === 'week') return days >= 0 && days <= 6;
+      if (state.when === 'weekend') {
+        const dow = msDow(ms);
+        return days >= 0 && days <= 7 && (dow === 0 || dow === 6);
+      }
+      return true;
+    }
+    function matches(e: Ev): boolean {
+      if (!matchWhen(e.ms)) return false;
+      if (state.kids && !e.kids) return false;
+      if (state.free && !e.free) return false;
+      if (state.area && e.area !== state.area) return false;
+      if (state.category && e.category !== state.category) return false;
+      return true;
+    }
+    function activeFilterCount(): number {
+      let n = 0;
+      if (state.when !== 'all') n++;
+      if (state.kids) n++;
+      if (state.free) n++;
+      if (state.area) n++;
+      if (state.category) n++;
+      return n;
+    }
+
+    // ---- 一覧の反映 ----
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.elist__item'));
+    const byId = new Map(data.map((e) => [e.id, e]));
+    const resultCount = document.getElementById('result-count')!;
+    const listEmpty = document.getElementById('list-empty')!;
+    const activeCount = document.getElementById('active-count')!;
+
+    function apply() {
+      let shown = 0;
+      for (const li of items) {
+        const e = byId.get(li.dataset.id!);
+        const ok = e ? matches(e) : true;
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      resultCount.textContent = `${shown}件の集まり`;
+      (listEmpty as HTMLElement).hidden = shown !== 0;
+
+      const n = activeFilterCount();
+      if (n > 0) { activeCount.textContent = String(n); activeCount.classList.add('on'); }
+      else { activeCount.classList.remove('on'); }
+
+      // カレンダー・地図も更新
+      if (currentView === 'calendar') renderCalendar();
+      if (currentView === 'map') renderMap();
+    }
+
+    // チップ: 時期
+    document.querySelectorAll<HTMLButtonElement>('[data-filter="when"] .chip').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.when = b.dataset.value as any;
+        document.querySelectorAll('[data-filter="when"] .chip').forEach((x) =>
+          x.setAttribute('aria-pressed', String(x === b)));
+        track('filter_use', { kind: 'when', value: state.when });
+        apply();
+      });
+    });
+    // チップ: フラグ
+    document.querySelectorAll<HTMLButtonElement>('[data-filter="flags"] .chip').forEach((b) => {
+      b.addEventListener('click', () => {
+        const f = b.dataset.flag as 'kids' | 'free';
+        state[f] = !state[f];
+        b.setAttribute('aria-pressed', String(state[f]));
+        track('filter_use', { kind: f, value: String(state[f]) });
+        apply();
+      });
+    });
+    // セレクト
+    const fArea = document.getElementById('f-area') as HTMLSelectElement;
+    const fCat = document.getElementById('f-category') as HTMLSelectElement;
+    fArea.addEventListener('change', () => { state.area = fArea.value; track('filter_use', { kind: 'area', value: state.area }); apply(); });
+    fCat.addEventListener('change', () => { state.category = fCat.value; track('filter_use', { kind: 'category', value: state.category }); apply(); });
+    // リセット
+    document.getElementById('f-clear')!.addEventListener('click', () => {
+      state.when = 'all'; state.kids = false; state.free = false; state.area = ''; state.category = '';
+      document.querySelectorAll('[data-filter="when"] .chip').forEach((x) =>
+        x.setAttribute('aria-pressed', String(x.getAttribute('data-value') === 'all')));
+      document.querySelectorAll('[data-filter="flags"] .chip').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      fArea.value = ''; fCat.value = '';
+      apply();
+    });
+
+    // ---- 表示切替 ----
+    let currentView: 'list' | 'calendar' | 'map' = 'list';
+    const views = {
+      list: document.getElementById('view-list')!,
+      calendar: document.getElementById('view-calendar')!,
+      map: document.getElementById('view-map')!,
+    };
+    document.querySelectorAll<HTMLButtonElement>('.viewtab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const v = tab.dataset.view as 'list' | 'calendar' | 'map';
+        currentView = v;
+        document.querySelectorAll('.viewtab').forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', String(on));
+        });
+        (['list', 'calendar', 'map'] as const).forEach((k) => {
+          (views[k] as HTMLElement).hidden = k !== v;
+        });
+        track('view_change', { view: v });
+        if (v === 'calendar') renderCalendar();
+        if (v === 'map') renderMap();
+      });
+    });
+
+    // ---- カレンダー ----
+    let calMonth = (() => {
+      const hasThisMonth = data.some((e) => msToKey(e.ms).slice(0, 7) === todayMonth);
+      if (hasThisMonth || data.length === 0) return todayMonth;
+      return msToKey(Math.min(...data.map((e) => e.ms))).slice(0, 7);
+    })();
+    let selectedDay = '';
+
+    function renderCalendar() {
+      const grid = document.getElementById('cal-grid')!;
+      const title = document.getElementById('cal-title')!;
+      const dayBox = document.getElementById('cal-day')!;
+      const [y, m] = calMonth.split('-').map(Number);
+      title.textContent = `${y}年${m}月`;
+
+      const counts = new Map<string, number>();
+      for (const e of data) {
+        if (!matches(e)) continue;
+        const k = msToKey(e.ms);
+        if (k.slice(0, 7) === calMonth) counts.set(k, (counts.get(k) || 0) + 1);
+      }
+
+      const first = new Date(`${calMonth}-01T00:00:00+09:00`);
+      const firstDow = msDow(first.getTime());
+      const daysInMonth = new Date(y, m, 0).getDate();
+      grid.innerHTML = '';
+      for (let i = 0; i < firstDow; i++) {
+        const c = document.createElement('div');
+        c.className = 'cal__cell empty';
+        grid.appendChild(c);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${calMonth}-${String(d).padStart(2, '0')}`;
+        const n = counts.get(key) || 0;
+        const c = document.createElement('div');
+        c.className = 'cal__cell' + (n > 0 ? ' has' : '') + (key === selectedDay ? ' sel' : '');
+        c.textContent = String(d);
+        if (n > 0) {
+          const dot = document.createElement('span');
+          dot.className = 'cal__dot';
+          c.appendChild(dot);
+          c.setAttribute('role', 'button');
+          c.setAttribute('tabindex', '0');
+          c.setAttribute('aria-label', `${m}月${d}日 ${n}件`);
+          const open = () => { selectedDay = key; renderCalendar(); showDay(key); };
+          c.addEventListener('click', open);
+          c.addEventListener('keydown', (ev) => { if ((ev as KeyboardEvent).key === 'Enter') open(); });
+        }
+        grid.appendChild(c);
+      }
+      if (selectedDay && selectedDay.slice(0, 7) === calMonth) showDay(selectedDay);
+      else dayBox.innerHTML = '';
+    }
+    function showDay(key: string) {
+      const dayBox = document.getElementById('cal-day')!;
+      const [, m, d] = key.split('-').map(Number);
+      const list = data.filter((e) => matches(e) && msToKey(e.ms) === key);
+      dayBox.innerHTML = `<h3 style="margin:0 0 4px;font-size:1rem;">${m}月${d}日の集まり（${list.length}件）</h3>`;
+      for (const e of list) {
+        const a = document.createElement('a');
+        a.href = `/group/${e.gid}`;
+        a.className = 'card';
+        a.style.cssText = 'display:block;text-decoration:none;color:var(--navy);';
+        const time = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(e.ms));
+        a.innerHTML = `<strong>${time}</strong>　${e.name}` +
+          (e.venue ? `<br><span class="small muted">📍 ${e.venue.name}</span>` : '') +
+          (e.kids ? ` <span class="badge badge--kids">子連れOK</span>` : '');
+        dayBox.appendChild(a);
+      }
+      dayBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    document.getElementById('cal-prev')!.addEventListener('click', () => { calMonth = shiftMonth(calMonth, -1); renderCalendar(); });
+    document.getElementById('cal-next')!.addEventListener('click', () => { calMonth = shiftMonth(calMonth, 1); renderCalendar(); });
+    function shiftMonth(ym: string, delta: number): string {
+      let [y, m] = ym.split('-').map(Number);
+      m += delta;
+      if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+      return `${y}-${String(m).padStart(2, '0')}`;
+    }
+
+    // ---- 地図（Leaflet を遅延読み込み） ----
+    let mapLoaded = false;
+    let leafletMap: any = null;
+    let markerLayer: any = null;
+
+    function loadLeaflet(): Promise<void> {
+      if ((window as any).L) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+        document.head.appendChild(css);
+        const js = document.createElement('script');
+        js.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+        js.onload = () => resolve();
+        js.onerror = () => reject();
+        document.head.appendChild(js);
+      });
+    }
+
+    async function renderMap() {
+      await loadLeaflet();
+      const L = (window as any).L;
+      if (!leafletMap) {
+        leafletMap = L.map('map').setView([mapCfg.center.lat, mapCfg.center.lng], mapCfg.zoom);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors',
+        }).addTo(leafletMap);
+        markerLayer = L.layerGroup().addTo(leafletMap);
+      }
+      markerLayer.clearLayers();
+
+      // ブランド色の丸ピン（CDNのデフォルト画像は壊れるため自作アイコンを使う）
+      const pinIcon = L.divIcon({
+        className: 'tsudoi-pin',
+        html: '',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        popupAnchor: [0, -12],
+      });
+
+      // 会場ごとに最も近い開催を1つ表示
+      const byVenue = new Map<string, Ev>();
+      for (const e of data) {
+        if (!matches(e) || !e.venue || e.venue.lat == null || e.venue.lng == null) continue;
+        const k = `${e.venue.lat},${e.venue.lng}`;
+        if (!byVenue.has(k)) byVenue.set(k, e);
+      }
+      const bounds: [number, number][] = [];
+      for (const e of byVenue.values()) {
+        const v = e.venue!;
+        const time = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(e.ms));
+        const gmap = `https://www.google.com/maps/search/?api=1&query=${v.lat},${v.lng}`;
+        const html = `<div class="map-popup"><strong>${e.name}</strong>` +
+          `${v.name}<br>次回: ${time}<br>` +
+          `<a href="/group/${e.gid}">くわしく見る ›</a><br>` +
+          `<a href="${gmap}" target="_blank" rel="noopener">地図で見る（Googleマップ）</a></div>`;
+        L.marker([v.lat, v.lng], { icon: pinIcon }).addTo(markerLayer).bindPopup(html);
+        bounds.push([v.lat, v.lng]);
+      }
+      if (bounds.length > 0) leafletMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+      setTimeout(() => leafletMap.invalidateSize(), 100);
+      mapLoaded = true;
+    }
+
+    // 初期表示
+    apply();
+  </script>
+</Layout>

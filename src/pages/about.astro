@@ -1,0 +1,75 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../../site.config.mjs';
+---
+
+<Layout title="このサイトについて" page="about" path="/about">
+  <div class="wrap about">
+    <h1>このサイトについて</h1>
+
+    <section class="section">
+      <p>
+        {SITE.name}は、山口市の<strong>親の会・保護者の集まり</strong>の情報を一か所にまとめたサイトです。
+        「次はいつ・どこで・どんな雰囲気か」を、参加する前に確かめられることを目指しています。
+      </p>
+      <p class="lead-tag">{SITE.tagline}</p>
+    </section>
+
+    <section class="section card">
+      <h2>運営</h2>
+      <p>{SITE.org}（PBLプロジェクト）が運営しています。</p>
+      <p class="small muted">
+        本サイトは、山口大学の課題解決型学習（PBL）の一環として、チーム ParaConnectionNetwork（PCN）が制作・運用しています。
+      </p>
+    </section>
+
+    <section class="section card">
+      <h2>情報について</h2>
+      <ul>
+        <li>各ページには<strong>情報の確認日</strong>を表示しています。</li>
+        <li>確認日が{SITE.staleDays}日より前の情報には、注意の表示が出ます。おでかけ前に、各会のリンク先で最新情報をご確認ください。</li>
+        <li>会場は回ごとに変わることがあります。</li>
+      </ul>
+      <p>
+        情報に誤りを見つけた場合は、
+        <a href={SITE.forms.correction} target="_blank" rel="noopener" data-carry-src data-ev="correction_click">情報の修正を依頼する</a>
+        からお知らせください。
+      </p>
+    </section>
+
+    <section class="section card">
+      <h2>こんなときは</h2>
+      <p>このサイトは「親の会・保護者の集まり」の次回情報に特化しています。次の情報は、専門のサイトをご利用ください。</p>
+      <ul class="links">
+        <li>
+          手当・健診など山口市の子育て支援 →
+          <a href={SITE.links.cityCare} target="_blank" rel="noopener" data-ev="outlink_city">山口市子育て支援応援サイト</a>
+        </li>
+        <li>
+          おでかけ先・遊び場 →
+          <a href={SITE.links.ikoyo} target="_blank" rel="noopener" data-ev="outlink_ikoyo">いこーよ</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section card">
+      <h2>アンケートのお願い</h2>
+      <p>よりよいサイトにするため、短いアンケートにご協力ください。</p>
+      <p>
+        <a class="btn btn--primary" href={SITE.forms.survey} target="_blank" rel="noopener" data-carry-src data-ev="survey_click">アンケートに回答する</a>
+      </p>
+    </section>
+
+    <p class="center section"><a href="/">‹ 集まりの一覧にもどる</a></p>
+  </div>
+
+  <style>
+    .about h1 { margin-top: 18px; }
+    .about .card { margin-bottom: 14px; }
+    .about h2 { font-size: 1.1rem; }
+    .about ul { padding-left: 1.2em; margin: 0 0 0.6em; }
+    .about li { margin-bottom: 0.4em; }
+    .lead-tag { color: var(--orange-dark); font-weight: 700; }
+    .links a { font-weight: 700; }
+  </style>
+</Layout>

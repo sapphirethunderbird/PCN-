@@ -1,0 +1,221 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ActionButtons from '../../components/ActionButtons.astro';
+import { getVisibleGroups, getGroupWithEvents, similarGroups, areaOf } from '../../lib/data';
+import { fmtRange, fmtDateFull, fmtTime, isoTokyo, isValidDate } from '../../lib/time';
+import { SITE } from '../../../site.config.mjs';
+
+export function getStaticPaths() {
+  return getVisibleGroups().map((g) => ({ params: { id: g.id } }));
+}
+
+const { id } = Astro.params;
+const data = getGroupWithEvents(id!);
+if (!data) return Astro.redirect('/404');
+
+const { group, stale, upcoming, past, next } = data;
+const sims = similarGroups(group);
+const path = `/group/${group.id}`;
+const pageUrl = new URL(path, SITE.url).toString();
+
+const area = next?.venue ? areaOf(next.venue) : '';
+const seoTitle = `${group.name}（${group.category}）`;
+const seoDesc = next
+  ? `${group.name}は${group.target}向けの${group.category}です。次回は${fmtDateFull(next.start)}${next.venue ? `、${next.venue.name}` : ''}。${group.kids_ok ? '子連れOK。' : ''}${group.first_timer_note}`.slice(0, 120)
+  : `${group.name}は${group.target}向けの${group.category}です。次回日程は調整中です。`;
+
+// 連絡先の種類を判定
+const contact = group.contact.trim();
+let contactHref = '';
+let contactText = contact;
+if (/^https?:\/\//.test(contact)) { contactHref = contact; contactText = '申し込み・問い合わせフォーム'; }
+else if (/@/.test(contact)) { contactHref = `mailto:${contact}`; }
+else if (/\d{2,}/.test(contact)) { contactHref = `tel:${contact.replace(/[^0-9+]/g, '')}`; }
+
+// JSON-LD（今後の開催を Event として出力）
+const jsonLd = upcoming.slice(0, 10).map((e) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: group.name,
+  description: group.first_timer_note || `${group.target}向けの${group.category}`,
+  startDate: isoTokyo(e.start),
+  ...(isValidDate(e.end) ? { endDate: isoTokyo(e.end) } : {}),
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  eventStatus: 'https://schema.org/EventScheduled',
+  url: pageUrl,
+  inLanguage: 'ja',
+  isAccessibleForFree: /無料/.test(e.fee),
+  ...(e.venue
+    ? {
+        location: {
+          '@type': 'Place',
+          name: e.venue.name,
+          address: e.venue.address,
+          ...(e.venue.lat != null && e.venue.lng != null
+            ? { geo: { '@type': 'GeoCoordinates', latitude: e.venue.lat, longitude: e.venue.lng } }
+            : {}),
+        },
+      }
+    : {}),
+  organizer: { '@type': 'Organization', name: group.name },
+}));
+---
+
+<Layout
+  title={seoTitle}
+  description={seoDesc}
+  page="group"
+  group={group.id}
+  path={path}
+  jsonLd={jsonLd.length === 1 ? jsonLd[0] : jsonLd}
+>
+  <div class="wrap">
+    <nav class="back"><a href="/">‹ 一覧にもどる</a></nav>
+
+    <!-- だれのための会か（友人・祖父母がひと目で分かるよう上部に） -->
+    <section class="who">
+      <span class="who__cat">{group.category}</span>
+      <h1 class="who__name">{group.name}</h1>
+      <p class="who__target"><strong>{group.target}</strong>のための会です</p>
+      <div class="who__badges">
+        {group.kids_ok && <span class="badge badge--kids">子連れOK</span>}
+        {group.atmosphere_tags.map((t) => <span class="tag">{t}</span>)}
+      </div>
+    </section>
+
+    {stale && (
+      <p class="notice"><span>⚠️</span><span>情報が古い可能性があります（確認日: {group.verified_at || '不明'}）。おでかけ前に、下記のリンク先で最新情報をご確認ください。</span></p>
+    )}
+
+    <!-- 次回（最上部） -->
+    <section class="next card">
+      <h2 class="next__h">次回の集まり</h2>
+      {next ? (
+        <>
+          <p class="next__date">{fmtDateFull(next.start)} {fmtTime(next.start)}{isValidDate(next.end) ? `〜${fmtTime(next.end)}` : ''}</p>
+          {next.venue && (
+            <p class="next__venue">📍 {next.venue.name}<br /><span class="small muted">{next.venue.address}</span>{next.venue.access_note && <><br /><span class="small muted">🚃 {next.venue.access_note}</span></>}</p>
+          )}
+          <ul class="next__facts">
+            <li><span>参加費</span><strong>{next.fee || '—'}</strong></li>
+            <li><span>予約</span><strong>{next.needs_reservation ? '要予約' : '予約不要'}</strong></li>
+          </ul>
+          {next.note && <p class="next__note">{next.note}</p>}
+
+          <ActionButtons event={next} group={group} pageUrl={pageUrl} contactHref={contactHref} contactText={contactText} />
+        </>
+      ) : (
+        <>
+          <p class="next__undecided">次回日程は<strong>調整中</strong>です。</p>
+          <p class="small muted">最新情報は下記のリンク先をご確認ください。</p>
+          {contactHref && (
+            <p><a class="btn btn--outline" href={contactHref} data-ev="contact_click" data-group={group.id}>問い合わせる</a></p>
+          )}
+        </>
+      )}
+    </section>
+
+    <!-- 初めての方へ -->
+    {group.first_timer_note && (
+      <section class="section fnote card">
+        <h2>初めての方へのひとこと</h2>
+        <p>{group.first_timer_note}</p>
+      </section>
+    )}
+
+    <!-- 詳細 -->
+    <section class="section detail">
+      <h2>この会について</h2>
+      <dl class="dl">
+        <div><dt>対象</dt><dd>{group.target}</dd></div>
+        <div><dt>種類</dt><dd>{group.category}</dd></div>
+        <div><dt>雰囲気</dt><dd>{group.atmosphere_tags.join('・') || '—'}</dd></div>
+        <div><dt>子連れ</dt><dd>{group.kids_ok ? '子連れOK' : 'お子さまの同伴はご相談ください'}</dd></div>
+        {contact && (
+          <div><dt>連絡先</dt><dd>{contactHref ? <a href={contactHref} data-ev="contact_click" data-group={group.id}>{contactText}</a> : contactText}</dd></div>
+        )}
+        {group.links.length > 0 && (
+          <div><dt>リンク</dt><dd>{group.links.map((l) => (<><a href={l} target="_blank" rel="noopener" data-ev="link_click" data-group={group.id}>{l.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a><br /></>))}</dd></div>
+        )}
+        <div><dt>情報の確認日</dt><dd>{group.verified_at || '不明'}</dd></div>
+      </dl>
+    </section>
+
+    <!-- 今後の予定 -->
+    {upcoming.length > 1 && (
+      <section class="section">
+        <h2>今後の予定</h2>
+        <ul class="morelist">
+          {upcoming.slice(1).map((e) => (
+            <li>
+              <strong>{fmtRange(e.start, e.end)}</strong>
+              {e.venue && <span class="small muted">　📍 {e.venue.name}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- 近くの会・似ている会 -->
+    {sims.length > 0 && (
+      <section class="section sims">
+        <h2>近くの会・似ている会</h2>
+        <p class="small muted">ひとつの会に参加すると、次の会とつながることがあります。</p>
+        <ul class="simlist">
+          {sims.map((s) => (
+            <li>
+              <a href={`/group/${s.id}`} class="card simcard" data-ev="similar_click" data-group={s.id}>
+                <strong>{s.name}</strong>
+                <span class="small muted">{s.category}・{s.target}</span>
+                {s.kids_ok && <span class="badge badge--kids">子連れOK</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <p class="small muted center correction">
+      情報に誤りがありますか？ <a href={SITE.forms.correction} target="_blank" rel="noopener" data-carry-src data-ev="correction_click" data-group={group.id}>情報の修正を依頼する</a>
+    </p>
+  </div>
+
+  <style>
+    .back { margin: 12px 0 4px; }
+    .back a { text-decoration: none; color: var(--navy-soft); font-size: 0.88rem; }
+
+    .who { margin: 8px 0 14px; }
+    .who__cat { display: inline-block; font-size: 0.78rem; font-weight: 700; color: var(--navy-soft); background: #eef1f7; border-radius: 999px; padding: 3px 10px; }
+    .who__name { margin: 8px 0 4px; font-size: 1.5rem; }
+    .who__target { margin: 0 0 10px; font-size: 1rem; }
+    .who__target strong { color: var(--orange-dark); }
+    .who__badges { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .next { margin-bottom: 16px; }
+    .next__h { font-size: 0.9rem; color: var(--navy-soft); margin: 0 0 6px; }
+    .next__date { font-size: 1.2rem; font-weight: 700; margin: 0 0 8px; }
+    .next__venue { margin: 0 0 10px; }
+    .next__facts { list-style: none; display: flex; gap: 10px; padding: 0; margin: 0 0 10px; }
+    .next__facts li { flex: 1 1 0; background: #faf7f1; border-radius: var(--radius-sm); padding: 8px 10px; }
+    .next__facts span { display: block; font-size: 0.74rem; color: var(--navy-soft); }
+    .next__note { font-size: 0.9rem; background: var(--tag-bg); padding: 8px 10px; border-radius: var(--radius-sm); margin: 0 0 12px; }
+    .next__undecided { font-size: 1.1rem; margin: 4px 0 6px; }
+
+    .fnote p { margin: 0; }
+    .detail { }
+    .dl { margin: 0; }
+    .dl > div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .dl dt { color: var(--navy-soft); font-size: 0.86rem; margin: 0; }
+    .dl dd { margin: 0; word-break: break-word; }
+
+    .morelist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .morelist li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+
+    .simlist { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
+    .simcard { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--navy); }
+    .simcard strong { font-size: 1rem; }
+    .simcard .badge { align-self: flex-start; }
+
+    .correction { margin: 24px 0 8px; }
+  </style>
+</Layout>

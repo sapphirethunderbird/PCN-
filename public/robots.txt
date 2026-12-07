@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /poster/
+
+# sitemap は astro build で public/ ルートに生成されます。
+# 公開ドメイン確定後、site.config.mjs の url を書き換えてください。
+Sitemap: /sitemap-index.xml

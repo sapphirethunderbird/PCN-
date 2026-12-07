@@ -1,0 +1,82 @@
+---
+import { SITE } from '../../site.config.mjs';
+---
+
+<div class="survey-banner" id="survey-banner" hidden>
+  <div class="wrap survey-banner__inner">
+    <span>📝 このサイトはテスト公開中です。よければ<strong>短いアンケート</strong>にご協力ください。</span>
+    <span class="survey-banner__actions">
+      <a
+        class="btn btn--primary survey-banner__go"
+        href={SITE.forms.survey}
+        target="_blank"
+        rel="noopener"
+        data-carry-src
+        data-ev="survey_click"
+      >回答する</a>
+      <button type="button" class="survey-banner__close" id="survey-close" aria-label="閉じる">×</button>
+    </span>
+  </div>
+</div>
+
+<style>
+  .survey-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -2px 12px rgba(34, 49, 79, 0.08);
+    padding: 8px 0;
+    font-size: 0.84rem;
+  }
+  .survey-banner__inner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .survey-banner__inner > span:first-child {
+    flex: 1 1 auto;
+    line-height: 1.4;
+  }
+  .survey-banner__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+  .survey-banner__go {
+    min-height: 38px;
+    padding: 6px 14px;
+    font-size: 0.86rem;
+  }
+  .survey-banner__close {
+    min-width: var(--tap);
+    min-height: var(--tap);
+    border: none;
+    background: transparent;
+    color: var(--navy-soft);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  const KEY = 'tsudoi.surveyDismissed';
+  const el = document.getElementById('survey-banner');
+  const close = document.getElementById('survey-close');
+  let dismissed = false;
+  try {
+    dismissed = localStorage.getItem(KEY) === '1';
+  } catch {}
+  if (el && !dismissed) el.hidden = false;
+  close?.addEventListener('click', () => {
+    if (el) el.hidden = true;
+    try {
+      localStorage.setItem(KEY, '1');
+    } catch {}
+  });
+</script>

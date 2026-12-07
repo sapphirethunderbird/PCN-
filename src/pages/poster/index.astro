@@ -1,0 +1,33 @@
+---
+import { SITE } from '../../../site.config.mjs';
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ポスター一覧｜{SITE.name}</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      body { font-family: system-ui, sans-serif; color: #22314f; background: #fbf6ee; max-width: 640px; margin: 0 auto; padding: 24px 16px; line-height: 1.7; }
+      a { color: #d9742a; }
+      ul { padding-left: 1.2em; }
+      li { margin-bottom: 10px; }
+      code { background: #f1ebe0; padding: 1px 6px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>配布用ポスター（印刷用）</h1>
+    <p>配布ポイントごとに QR（<code>?src=</code> 付き）を埋め込んだ A4 ポスターです。各リンクを開き、ブラウザの「PDFに保存／印刷」でPDFにできます。</p>
+    <ul>
+      {SITE.sources.map((s) => (
+        <li>
+          <a href={`/poster/${s.src}`}>{s.label}</a>（<code>?src={s.src}</code>）
+          ／ QR画像: <a href={`/qr/${s.src}.png`}>/qr/{s.src}.png</a>
+        </li>
+      ))}
+    </ul>
+    <p style="font-size:0.85rem;color:#666;">配布ポイントは <code>site.config.mjs</code> の <code>sources</code> で追加・変更できます。変更後は <code>npm run qr</code> と再ビルドが必要です。</p>
+  </body>
+</html>

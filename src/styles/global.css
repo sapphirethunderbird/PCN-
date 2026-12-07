@@ -1,0 +1,233 @@
+/* =====================================================================
+   デザインシステム — あたたかく・おだやかで・安心できる（公的すぎない）
+   デッキに合わせて: ネイビーの文字 / オレンジのアクセント / オフホワイト背景
+   モバイルファースト。まず 375px 幅で確認する。
+   ===================================================================== */
+
+:root {
+  /* 色 */
+  --navy: #22314f; /* 本文・見出し */
+  --navy-soft: #4a5774; /* 補助テキスト */
+  --orange: #ef8a3c; /* アクセント */
+  --orange-dark: #d9742a; /* アクセント（文字・ホバー用、コントラスト確保） */
+  --cream: #fbf6ee; /* 背景 */
+  --card: #ffffff; /* カード背景 */
+  --line: #ece4d6; /* 罫線 */
+  --tag-bg: #fdefe0; /* タグ背景 */
+  --tag-fg: #a9541a; /* タグ文字 */
+  --green: #3f8f5b; /* 子連れOK など肯定 */
+  --green-bg: #e7f3ea;
+  --warn-bg: #fdf3d6; /* 情報が古い等の注意 */
+  --warn-fg: #8a6d1b;
+  --warn-line: #e9d79a;
+
+  /* 寸法 */
+  --tap: 44px; /* 最小タップ領域 */
+  --radius: 14px;
+  --radius-sm: 10px;
+  --maxw: 640px; /* 本文の最大幅（モバイル前提） */
+  --gap: 16px;
+
+  --shadow: 0 1px 2px rgba(34, 49, 79, 0.06), 0 4px 16px rgba(34, 49, 79, 0.06);
+
+  --font: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN',
+    'Hiragino Sans', Meiryo, system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-weight: 400;
+  color: var(--navy);
+  background: var(--cream);
+  line-height: 1.7;
+  font-size: 16px;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 0 0 0.5em;
+}
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1.02rem; }
+
+p { margin: 0 0 0.8em; }
+
+a {
+  color: var(--orange-dark);
+  text-underline-offset: 2px;
+}
+
+img { max-width: 100%; height: auto; }
+
+/* レイアウト枠 ------------------------------------------------------- */
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 16px; /* 左右16pxのガター */
+}
+
+.page {
+  padding-bottom: 72px; /* フッター/バナーと重ならないよう */
+}
+
+.section { margin: 20px 0; }
+.muted { color: var(--navy-soft); }
+.small { font-size: 0.86rem; }
+.center { text-align: center; }
+
+/* ヘッダー ----------------------------------------------------------- */
+.site-header {
+  background: var(--cream);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+}
+.site-header .brand {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--navy);
+}
+.site-header .brand strong { font-size: 1.02rem; font-weight: 700; }
+.site-header .brand .tag { font-size: 0.72rem; color: var(--navy-soft); }
+.site-header nav { margin-left: auto; }
+.site-header nav a {
+  color: var(--navy-soft);
+  text-decoration: none;
+  font-size: 0.86rem;
+  padding: 8px;
+}
+
+/* ボタン ------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  background: var(--card);
+  color: var(--navy);
+}
+.btn--primary {
+  background: var(--orange);
+  color: #fff;
+  border-color: var(--orange);
+}
+.btn--primary:hover { background: var(--orange-dark); border-color: var(--orange-dark); }
+.btn--outline {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--navy);
+}
+.btn--line {
+  background: #06c755;
+  border-color: #06c755;
+  color: #fff;
+}
+.btn--block { width: 100%; }
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.btn-row .btn { flex: 1 1 auto; }
+
+/* バッジ・タグ ------------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge--kids { background: var(--green-bg); color: var(--green); }
+.badge--free { background: var(--green-bg); color: var(--green); }
+.badge--cat { background: #eef1f7; color: var(--navy-soft); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 0.78rem;
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* カード ------------------------------------------------------------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+/* 注意表示 ----------------------------------------------------------- */
+.notice {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border: 1px solid var(--warn-line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.86rem;
+  display: flex;
+  gap: 8px;
+}
+
+/* アクセシビリティ: フォーカス可視化 */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+/* スキップリンク */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--navy);
+  color: #fff;
+  padding: 10px 14px;
+  z-index: 100;
+}
+.skip-link:focus { left: 8px; top: 8px; }

@@ -1,0 +1,89 @@
+---
+import type { EventWithRefs, Group } from '../lib/types';
+import { googleCalendarUrl, fmtDateFull } from '../lib/time';
+
+interface Props {
+  event: EventWithRefs;
+  group: Group;
+  pageUrl: string;
+  contactHref?: string;
+  contactText?: string;
+}
+const { event, group, pageUrl, contactHref, contactText } = Astro.props;
+
+const v = event.venue;
+const locationStr = v ? `${v.name}（${v.address}）` : '';
+const details = [
+  event.fee ? `参加費: ${event.fee}` : '',
+  event.needs_reservation ? '要予約' : '',
+  event.note,
+  `詳細: ${pageUrl}`,
+].filter(Boolean).join('\n');
+
+const gcalUrl = googleCalendarUrl({
+  title: group.name,
+  start: event.start,
+  end: event.end,
+  location: locationStr,
+  details,
+});
+
+const mapUrl = v && v.lat != null && v.lng != null
+  ? `https://www.google.com/maps/search/?api=1&query=${v.lat},${v.lng}`
+  : v
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address || v.name)}`
+    : '';
+
+const lineText = `${group.name}（次回 ${fmtDateFull(event.start)}）\n${pageUrl}`;
+const lineUrl = `https://line.me/R/msg/text/?${encodeURIComponent(lineText)}`;
+---
+
+<div class="actions">
+  <a class="btn btn--primary btn--block" href={gcalUrl} target="_blank" rel="noopener" data-ev="calendar_add" data-group={group.id}>
+    📅 Googleカレンダーに登録
+  </a>
+
+  <div class="btn-row">
+    {mapUrl && (
+      <a class="btn btn--outline" href={mapUrl} target="_blank" rel="noopener" data-ev="map_click" data-group={group.id}>🗺️ 地図で見る</a>
+    )}
+    {contactHref && (
+      <a class="btn btn--outline" href={contactHref} data-ev="contact_click" data-group={group.id}>✉️ 問い合わせ</a>
+    )}
+  </div>
+
+  <div class="btn-row share">
+    <a class="btn btn--line" href={lineUrl} target="_blank" rel="noopener" data-ev="line_share" data-group={group.id}>LINEで送る</a>
+    <button type="button" class="btn btn--outline copy-btn" data-url={pageUrl} data-ev="copy_link" data-group={group.id}>
+      🔗 リンクをコピー
+    </button>
+  </div>
+</div>
+
+<style>
+  .actions { display: grid; gap: 10px; margin-top: 4px; }
+  .share .btn { flex: 1 1 0; }
+  .copy-btn.copied { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const url = btn.dataset.url || window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        ta.remove();
+      }
+      const orig = btn.textContent;
+      btn.textContent = '✓ コピーしました';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1800);
+    });
+  });
+</script>

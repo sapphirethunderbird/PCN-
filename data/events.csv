@@ -1,0 +1,15 @@
+id,group_id,venue_id,starts_at,ends_at,fee,needs_reservation,note,source_url
+e001,g003,v003,2026-12-10 10:00,2026-12-10 11:30,無料,false,,https://example.com/futaba
+e002,g001,v001,2026-12-12 14:00,2026-12-12 16:00,無料,false,"年末の茶話会です。",https://example.com/nijiiro-blog
+e003,g002,v002,2026-12-13 11:30,2026-12-13 13:00,子ども無料・大人300円,false,"クリスマスメニューの予定。",https://example.com/waiwai
+e004,g004,v004,2026-12-18 13:00,2026-12-18 16:00,無料,true,"要予約。電話または窓口で。",https://www.city.yamaguchi.lg.jp/
+e005,g005,v005,2026-12-19 10:00,2026-12-19 11:30,500円,false,,https://example.com/kotoba
+e006,g003,v003,2026-12-24 10:00,2026-12-24 11:30,無料,false,,https://example.com/futaba
+e007,g001,v001,2026-12-26 14:00,2026-12-26 16:00,無料,false,,https://example.com/nijiiro-blog
+e008,g002,v002,2026-12-27 11:30,2026-12-27 13:00,子ども無料・大人300円,false,,https://example.com/waiwai
+e009,g007,v006,2026-12-21 10:00,2026-12-21 11:30,無料,false,"（準備中の会・テスト用）",https://example.com/
+e010,g001,v001,2027-01-09 14:00,2027-01-09 16:00,無料,false,"新年最初の会です。",https://example.com/nijiiro-blog
+e011,g004,v004,2027-01-15 13:00,2027-01-15 16:00,無料,true,"要予約。",https://www.city.yamaguchi.lg.jp/
+e012,g002,v002,2027-01-10 11:30,2027-01-10 13:00,子ども無料・大人300円,false,,https://example.com/waiwai
+e013,g005,v005,2027-01-16 10:00,2027-01-16 11:30,500円,false,,https://example.com/kotoba
+e014,g003,v003,2027-01-14 10:00,2027-01-14 11:30,無料,false,,https://example.com/futaba

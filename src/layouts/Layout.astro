@@ -1,0 +1,110 @@
+---
+import { SITE } from '../../site.config.mjs';
+import '../styles/global.css';
+import SurveyBanner from '../components/SurveyBanner.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  page?: string; // data-page（計測用）
+  group?: string; // data-group（会詳細のときの会ID）
+  path?: string; // canonical 用のパス（例: "/group/g001"）
+  jsonLd?: object; // 構造化データ
+  hideBanner?: boolean;
+}
+
+const {
+  title,
+  description = '山口市の親の会・保護者の集まりを一か所に。次はいつ・どこで・どんな雰囲気かを、行く前に確かめられます。',
+  page = 'other',
+  group,
+  path = '/',
+  jsonLd,
+  hideBanner = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name}｜${SITE.tagline}`;
+const canonical = new URL(path, SITE.url).toString();
+const analyticsCfg = JSON.stringify({ provider: SITE.analytics.provider });
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#fbf6ee" />
+
+    <!-- OGP（LINE共有などで会の内容が伝わるように） -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- フォント: Noto Sans JP（400/700のみ・速度優先） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap"
+    />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+
+    <!-- 計測設定（クライアントが読む） -->
+    <script type="application/json" id="site-analytics" set:html={analyticsCfg} />
+
+    {SITE.analytics.provider === 'plausible' && SITE.analytics.plausible.domain && (
+      <script
+        defer
+        data-domain={SITE.analytics.plausible.domain}
+        src={SITE.analytics.plausible.src}
+      />
+    )}
+    {SITE.analytics.provider === 'cloudflare' && SITE.analytics.cloudflare.token && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={`{"token": "${SITE.analytics.cloudflare.token}"}`}
+      />
+    )}
+
+    <script src="../scripts/analytics.ts"></script>
+  </head>
+  <body data-page={page} data-group={group}>
+    <a href="#main" class="skip-link">本文へスキップ</a>
+
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <strong>{SITE.name}</strong>
+          <span class="tag">{SITE.tagline}</span>
+        </a>
+        <nav aria-label="メニュー">
+          <a href="/about">このサイトについて</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="page">
+      <slot />
+    </main>
+
+    <footer class="wrap small muted" style="margin:28px auto;border-top:1px solid var(--line);padding-top:16px;">
+      <p>
+        {SITE.name}（{SITE.org}）<br />
+        <a href="/about">このサイトについて・情報の修正依頼</a>
+      </p>
+    </footer>
+
+    {!hideBanner && <SurveyBanner />}
+  </body>
+</html>
