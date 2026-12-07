@@ -10,7 +10,8 @@
     "astro": "astro",
     "validate": "node scripts/validate.mjs",
     "qr": "node scripts/generate-qr.mjs",
-    "import": "node scripts/import.mjs"
+    "import": "node scripts/import.mjs",
+    "links": "node scripts/edit-links.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.3.0",

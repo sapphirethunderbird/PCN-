@@ -1,0 +1,88 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../../site.config.mjs';
+
+const mode = SITE.submissions.approvalMode;
+---
+
+<Layout title="団体の方へ：情報を掲載・更新する" page="for-groups" path="/for-groups">
+  <div class="wrap fg">
+    <h1>団体の方へ：情報を掲載・更新する</h1>
+
+    <section class="section">
+      <p>
+        このサイトは、山口市の親の会・保護者の集まりの「次はいつ・どこで・どんな雰囲気か」を、
+        保護者が参加する前に確かめられるようにまとめています。
+        団体の代表の方は、下のフォームから<strong>掲載・更新のお申し込み</strong>ができます。
+      </p>
+    </section>
+
+    <section class="section card">
+      <h2>掲載・更新できること</h2>
+      <ul>
+        <li><strong>次回の集まり</strong>：日時・会場・参加費・予約の要否・その回のメモ</li>
+        <li><strong>会の情報</strong>：会の名前・対象・雰囲気タグ・初めての方へのひとこと・子連れOK・連絡先・リンク</li>
+        <li><strong>公開への同意</strong>：掲載してよいかのチェック（これで掲載許可が記録されます）</li>
+      </ul>
+    </section>
+
+    <section class="section card">
+      <h2>公開までの流れ</h2>
+      <ol class="flow">
+        <li>フォームから投稿する</li>
+        <li>運営（将来はサポランテを予定）が内容を確認する</li>
+        <li>承認されると、次回の更新時にサイトへ公開される</li>
+      </ol>
+      <p class="small muted">確認するのは現在は運営チームです。公開してよい情報かを確認してから掲載します。</p>
+      {mode === 'all' ? (
+        <p class="notice"><span>ℹ️</span><span>現在は、すべての投稿を公開前に運営が確認しています。</span></p>
+      ) : (
+        <p class="notice"><span>ℹ️</span><span>日程・会場・参加費の変更は、確認済みの団体からのものは早めに反映され、「団体より更新」と表示されます（運営が後日あらためて確認します）。</span></p>
+      )}
+    </section>
+
+    <section class="section card">
+      <h2>はじめて掲載する方</h2>
+      <p>空のフォームからお申し込みください。</p>
+      <p>
+        <a class="btn btn--primary" href={SITE.submissions.newFormUrl} target="_blank" rel="noopener" data-ev="submit_new">
+          掲載を申し込む（新規）
+        </a>
+      </p>
+    </section>
+
+    <section class="section card">
+      <h2>すでに掲載されている方（情報の更新）</h2>
+      <p>
+        団体ごとの<strong>個別の編集リンク</strong>をお送りしています。
+        リンクには団体IDが入っているため、<strong>変更したいところだけ</strong>直して送信できます。
+        リンクが分からない場合は、
+        <a href={SITE.forms.correction} target="_blank" rel="noopener" data-carry-src data-ev="correction_click">こちら</a>
+        から運営までお知らせください。
+      </p>
+    </section>
+
+    <p class="center section"><a href="/about">‹ このサイトについて</a>　／　<a href="/">集まりの一覧へ</a></p>
+  </div>
+
+  <style>
+    .fg h1 { margin-top: 18px; font-size: 1.4rem; }
+    .fg .card { margin-bottom: 14px; }
+    .fg h2 { font-size: 1.1rem; }
+    .fg ul, .fg ol { padding-left: 1.3em; margin: 0 0 0.4em; }
+    .fg li { margin-bottom: 0.4em; }
+    .flow { counter-reset: step; list-style: none; padding-left: 0; }
+    .flow li { position: relative; padding-left: 36px; margin-bottom: 10px; }
+    .flow li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute; left: 0; top: 0;
+      width: 26px; height: 26px;
+      background: var(--orange); color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem;
+    }
+    .fg .notice { margin-top: 8px; }
+  </style>
+</Layout>

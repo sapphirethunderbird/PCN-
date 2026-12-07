@@ -47,6 +47,7 @@ export interface RawEvent {
   needs_reservation: boolean;
   note: string;
   source_url: string;
+  updated_by_group: boolean; // 団体が投稿し自動公開された回（「団体より更新」表示）
 }
 
 /** 結合済みの開催（表示用） */

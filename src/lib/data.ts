@@ -81,6 +81,7 @@ function raw() {
     needs_reservation: bool(r.needs_reservation),
     note: r.note ?? '',
     source_url: r.source_url ?? '',
+    updated_by_group: bool(r.updated_by_group),
   }));
 
   _cache = { groups, venues, events };

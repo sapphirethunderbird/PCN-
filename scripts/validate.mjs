@@ -60,6 +60,11 @@ for (const g of groups) {
   if (!['活動中', '不明', '活動終了'].includes(status)) warnings.push(`${tag}: active_status が不正「${status}」`);
 }
 
+// 設定チェック
+if (!SITE.submissions?.tokenSalt || SITE.submissions.tokenSalt === 'CHANGE_ME_before_launch') {
+  warnings.push('設定: submissions.tokenSalt が初期値のままです（公開前に推測されにくい値へ変更してください）');
+}
+
 // ID 重複
 const dupG = groupIds.size !== groups.length;
 if (dupG) errors.push('groups.csv に重複する id があります');
@@ -92,6 +97,9 @@ for (const e of events) {
       upcomingByGroup.set(e.group_id, arr);
     }
   }
+  if (String(e.updated_by_group).trim().toLowerCase() === 'true') {
+    info.push(`開催 ${e.id}: 団体からの投稿（サイトで「団体より更新」と表示）`);
+  }
 }
 
 // ---- 次回未定の会（情報） ----
@@ -113,6 +121,7 @@ lines.push(`生成日時: ${now}（Asia/Tokyo）`);
 lines.push('');
 lines.push(`- 会: ${groups.length}件 ／ 会場: ${venues.length}件 ／ 開催: ${events.length}件`);
 lines.push(`- 掲載設定: ${SITE.showPermittedOnly ? '許可済みのみ表示' : '未確認も表示（掲載不可・活動終了は非表示）'}`);
+lines.push(`- 承認モード: ${SITE.submissions?.approvalMode ?? '未設定'}`);
 lines.push('');
 const block = (title, arr, emptyMsg) => {
   lines.push(`## ${title}（${arr.length}）`);

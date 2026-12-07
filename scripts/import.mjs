@@ -57,6 +57,7 @@ const FIELD_MAP = {
     needs_reservation: ['needs_reservation', '要予約', '予約'],
     note: ['note', '備考'],
     source_url: ['source_url', '出典', 'url'],
+    updated_by_group: ['updated_by_group', '団体投稿'],
   },
 };
 
@@ -69,7 +70,7 @@ const REQUIRED = {
 const HEADERS = {
   group: ['id', 'name', 'category', 'target', 'atmosphere_tags', 'first_timer_note', 'kids_ok', 'contact', 'links', 'listing_permission', 'active_status', 'verified_at'],
   venue: ['id', 'name', 'address', 'lat', 'lng', 'access_note'],
-  event: ['id', 'group_id', 'venue_id', 'starts_at', 'ends_at', 'fee', 'needs_reservation', 'note', 'source_url'],
+  event: ['id', 'group_id', 'venue_id', 'starts_at', 'ends_at', 'fee', 'needs_reservation', 'note', 'source_url', 'updated_by_group'],
 };
 
 // ---- 引数 ----

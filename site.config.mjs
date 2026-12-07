@@ -45,6 +45,31 @@ export const SITE = {
     correction: 'https://docs.google.com/forms/d/e/CORRECTION_FORM_ID/viewform',
   },
 
+  // 団体からの投稿・更新（Community submissions）
+  // 団体の代表者がフォームから投稿し、承認されたものだけが公開されます。
+  // 投稿の受付・承認そのものは Google フォーム＋スプレッドシート側で行います
+  //（README「団体からの投稿と承認」を参照）。ここはサイト側の設定です。
+  submissions: {
+    // 承認モード。承認者（サポランテ等）の方針が決まるまでは 'all' のまま。
+    //  'all'        … 新規・情報変更・日程変更、すべて承認が必要
+    //  'dates_auto' … 日程/会場/参加費の変更は、トークン一致時のみ次回ビルドで自動公開
+    //                 （「団体より更新」と表示。verified_at は更新しない）
+    approvalMode: 'all',
+
+    // 既存団体向けの「編集リンク」に使う秘密文字列。
+    // 公開前に必ず推測されにくい値へ変更してください（GASの承認側と同じ値にする）。
+    tokenSalt: 'CHANGE_ME_before_launch',
+
+    // 新規団体用フォーム（空のフォーム）
+    newFormUrl: 'https://docs.google.com/forms/d/e/REP_FORM_ID/viewform',
+
+    // 既存団体の編集用プレフィルURLの雛形。
+    // {GID}=group_id, {TOKEN}=トークン を npm run links が差し替えます。
+    // entry.xxxx はフォームの「事前入力したURLを取得」で得たフィールドIDに置換。
+    editFormUrlTemplate:
+      'https://docs.google.com/forms/d/e/REP_FORM_ID/viewform?usp=pp_url&entry.1000={GID}&entry.2000={TOKEN}',
+  },
+
   // 配布ポイント（QRコード・ポスター生成の単位）。
   // src はアクセス計測のキーになるため、半角英数字で簡潔に。
   sources: [

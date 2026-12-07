@@ -13,6 +13,9 @@ build-report.md
 import-report.md
 import-out/
 
+# per-group edit links contain secret tokens — never commit
+edit-links.csv
+
 # os / editor
 .DS_Store
 *.log

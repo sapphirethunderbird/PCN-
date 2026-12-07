@@ -25,6 +25,7 @@ const tags = g.atmosphere_tags.slice(0, 3);
       {g.kids_ok && <span class="badge badge--kids">子連れOK</span>}
       {isFree && <span class="badge badge--free">参加費無料</span>}
       {event.needs_reservation && <span class="badge badge--cat">要予約</span>}
+      {event.updated_by_group && <span class="badge badge--upd" title="団体の方からの投稿です">団体より更新</span>}
     </div>
     {event.venue && (
       <p class="ecard__venue">📍 {event.venue.name}</p>

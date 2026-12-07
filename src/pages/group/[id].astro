@@ -93,6 +93,9 @@ const jsonLd = upcoming.slice(0, 10).map((e) => ({
       {next ? (
         <>
           <p class="next__date">{fmtDateFull(next.start)} {fmtTime(next.start)}{isValidDate(next.end) ? `〜${fmtTime(next.end)}` : ''}</p>
+          {next.updated_by_group && (
+            <p class="next__upd"><span class="badge badge--upd">団体より更新</span> この日程は団体の方からの投稿です（運営の確認前）。</p>
+          )}
           {next.venue && (
             <p class="next__venue">📍 {next.venue.name}<br /><span class="small muted">{next.venue.address}</span>{next.venue.access_note && <><br /><span class="small muted">🚃 {next.venue.access_note}</span></>}</p>
           )}
@@ -200,6 +203,7 @@ const jsonLd = upcoming.slice(0, 10).map((e) => ({
     .next__facts span { display: block; font-size: 0.74rem; color: var(--navy-soft); }
     .next__note { font-size: 0.9rem; background: var(--tag-bg); padding: 8px 10px; border-radius: var(--radius-sm); margin: 0 0 12px; }
     .next__undecided { font-size: 1.1rem; margin: 4px 0 6px; }
+    .next__upd { font-size: 0.82rem; color: var(--navy-soft); margin: 0 0 8px; }
 
     .fnote p { margin: 0; }
     .detail { }
